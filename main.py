@@ -1,38 +1,53 @@
-from address_book import AddressBook, Record
+from address_book import AddressBook
+from handlers import (
+    parse_input,
+    add_contact,
+    change_contact,
+    show_phone,
+    show_all,
+    add_birthday,
+    show_birthday,
+    birthdays
+)
 
 def main():
-   # Створення нової адресної книги
-    book = AddressBook()
+   book = AddressBook()
+   print("Welcome to the assistant bot!")
 
-    # Створення запису для John
-    john_record = Record("John")
-    john_record.add_phone("1234567890")
-    john_record.add_phone("5555555555")
+   while True:
+      user_input = input("Enter a command: ")
+      command, *args = parse_input(user_input)
 
-    # Додавання запису John до адресної книги
-    book.add_record(john_record)
+      if command in ["close", "exit"]:
+         print("Good bye!")
+         break
 
-    # Створення та додавання нового запису для Jane
-    jane_record = Record("Jane")
-    jane_record.add_phone("9876543210")
-    book.add_record(jane_record)
+      elif command == "hello":
+         print("How can I help you?")
 
-    # Виведення всіх записів у книзі
-    for name, record in book.data.items():
-        print(record)
+      elif command == "add":
+         print(add_contact(args, book))
 
-    # Знаходження та редагування телефону для John
-    john = book.find("John")
-    john.edit_phone("1234567890", "1112223333")
+      elif command == "change":
+         print(change_contact(args, book))
 
-    print(john)  # Виведення: Contact name: John, phones: 1112223333; 5555555555
+      elif command == "phone":
+         print(show_phone(args, book))
 
-    # Пошук конкретного телефону в записі John
-    found_phone = john.find_phone("5555555555")
-    print(f"{john.name}: {found_phone}")  # Виведення: 5555555555
+      elif command == "all":
+         print(show_all(args, book))
 
-    # Видалення запису Jane
-    book.delete("Jane")
+      elif command == "add-birthday":
+         print(add_birthday(args, book))
+
+      elif command == "show-birthday":
+         print(show_birthday(args, book))
+
+      elif command == "birthdays":
+         print(birthdays(args, book))
+
+      else:
+         print("Invalid command.")
 
 if __name__ == "__main__":
     main()
