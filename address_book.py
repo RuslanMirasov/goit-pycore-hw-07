@@ -58,6 +58,10 @@ class Record:
         self.birthday = Birthday(birthday)
 
     def add_phone(self, phone):
+        for existing_phone in self.phones:
+            if existing_phone.value == phone:
+                raise BotError(f"User {self.name} already have this phone number.")
+
         new_phone = Phone(phone)
         self.phones.append(new_phone)
 

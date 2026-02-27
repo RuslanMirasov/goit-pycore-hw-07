@@ -18,27 +18,35 @@ def parse_input(user_input):
    cmd = cmd.strip().lower()
    return cmd, *args
 
+# Функція валідує аргументи по кількості
+def validate_args(args, expected_count, message):
+    if len(args) < expected_count:
+        raise BotError(message)
+
 # Обробник команди додавання контакту
 @input_error
 def add_contact(args, book):
-    name, phone, *_ = args
+    validate_args(args, 2, "Give me name and phone please.")
+
+    name, phone = args[:2]
     record = book.find(name)
-    message = "Contact updated."
 
     if record is None:
         record = Record(name)
         book.add_record(record)
         message = "Contact added."
+    else:
+        message = "Contact updated."
 
-    if phone:
-        record.add_phone(phone)
-
+    record.add_phone(phone)
     return message
 
 # Обробник команди зміни контакту
 @input_error
 def change_contact(args, book):
-    name, old_phone, new_phone = args
+    validate_args(args, 3, "Give me name, old phone and new phone.")
+
+    name, old_phone, new_phone = args[:3]
     record = book.find(name)
 
     if record is None:
@@ -50,11 +58,16 @@ def change_contact(args, book):
 # Обробник команди перегляду телефону контакту
 @input_error
 def show_phone(args, book):
+    validate_args(args, 1, "Enter user name.")
+
     name = args[0]
     record = book.find(name)
 
     if record is None:
         raise BotError("Contact not found.")
+
+    if not record.phones:
+        return "No phones found."
 
     return "; ".join(p.value for p in record.phones)
 
@@ -68,7 +81,9 @@ def show_all(args, book):
 # Обробник команди додавання дня народження контакту
 @input_error
 def add_birthday(args, book):
-    name, birthday = args
+    validate_args(args, 2, "Give me name and birthday.")
+
+    name, birthday = args[:2]
     record = book.find(name)
 
     if record is None:
@@ -80,6 +95,8 @@ def add_birthday(args, book):
 # Обробник команди перегляду дня народження контакту
 @input_error
 def show_birthday(args, book):
+    validate_args(args, 1, "Enter user name.")
+
     name = args[0]
     record = book.find(name)
 
@@ -99,8 +116,7 @@ def birthdays(args, book):
     if not upcoming:
         return "No upcoming birthdays."
 
-    result = ""
-    for item in upcoming:
-        result += f"{item['name']}: {item['congratulation_date']}\n"
-
-    return result.strip()
+    return "\n".join(
+        f"{item['name']}: {item['congratulation_date']}"
+        for item in upcoming
+    )
